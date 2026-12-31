@@ -6,6 +6,12 @@ An agent skill and command-line tool for reviewing diffs, especially AI-written 
 
 It works with any language and test runner, because it edits the diff rather than parsing your code.
 
+## When to use it
+
+- Before committing or merging code an AI agent wrote together with its own tests.
+- When reviewing a pull request whose coverage looks good but whose tests look thin.
+- After fixing a bug, to confirm that the new test fails without the fix.
+
 ## Example
 
 This Java service has three guards, and a passing test for each case its author thought of, including one called `repeatedRequestIsHandled`:
@@ -25,6 +31,11 @@ UNWITNESSED  block RefundService.java:16-18
 
 You could delete the over-refund check and the duplicate-refund check and still get a green build. The third test runs the duplicate path but only asserts that the result is positive.
 
+## Requirements
+
+- Python 3.9+ and git, on macOS or Linux
+- A project whose tests run from one command and currently pass
+
 ## Install
 
 As a Claude Code skill:
@@ -36,7 +47,9 @@ mkdir -p ~/.claude/skills && cp -r agent-skills/hunk-witness ~/.claude/skills/
 
 Then ask: *"Use hunk-witness on this branch and write tests for the gaps."*
 
-As a plain script, with no dependencies beyond Python 3.9+ and git (macOS or Linux):
+## Usage
+
+As a plain script, run from the skill's folder with `--repo` pointing at your project, or from your project with the full path to the script:
 
 ```bash
 python3 scripts/hunk_witness.py --base main --test "pytest -q -x"
@@ -44,13 +57,29 @@ python3 scripts/hunk_witness.py --base main --build "mvn -q test-compile" --test
 python3 scripts/hunk_witness.py --base main --link node_modules --test "npx jest"
 ```
 
-`--help` lists the options. `--markdown FILE` writes a pull request comment, and `--strict` exits with code 1 when something is unwitnessed. In CI, check out full history (`fetch-depth: 0`) so the base branch can be found.
+| Option | What it does |
+|---|---|
+| `--test CMD` | Test command; exit code 0 means pass. Required |
+| `--build CMD` | Compile command. Always give it for compiled languages, so a broken build isn't mistaken for a failing test |
+| `--base REF` | Compare with the point where the branch left this ref (default: the main branch) |
+| `--repo PATH` | Repository to check (default: the current folder) |
+| `--list` | Show what would be checked, without running anything (`--test` must still be given) |
+| `--deep` | Also remove each small block added to existing files |
+| `--only GLOB`, `--exclude GLOB` | Limit or skip files |
+| `--link DIR` | Make an ignored dependency folder, such as `node_modules`, available to the tests |
+| `--max-probes N` | Most changes to check (default 40) |
+| `--json FILE`, `--markdown FILE` | Save the result, or write it as a pull request comment |
+| `--strict` | Exit with 1 if any change is unwitnessed |
+
+`--help` lists the rest. Exit code 2 means the result can't be trusted, usually because the tests already fail. In CI, check out full history (`fetch-depth: 0`) so the base branch can be found.
 
 ## How it works
 
 1. Copies your work, including uncommitted files, into a temporary git worktree. Your checkout, index and branches are not changed.
 2. Confirms the tests pass twice, so an already failing suite or an obvious flake doesn't count as proof.
 3. Undoes one change, builds, tests, restores, and repeats. In new files, where undoing everything would only break the build, it removes one small `if`, loop or `try` block at a time.
+
+### Results
 
 | Result | Meaning |
 |---|---|

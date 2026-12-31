@@ -8,6 +8,12 @@ When code moves to another file, a diff shows it as deleted here and added there
 
 Works on Java, TypeScript, JavaScript and Python.
 
+## When to use it
+
+- After any refactor that is meant to keep behaviour the same: splitting a class, extracting methods, moving or renaming code.
+- When an AI agent did the refactoring, before accepting its "no functional change".
+- When reviewing a pull request that says "just moved code".
+
 ## Example
 
 A 66-line Java checkout service is split into three classes. Both versions compile. This is the real output for [`tests/samples/java`](tests/samples/java):
@@ -45,6 +51,11 @@ COMMENTS gone or reworded: 1 (--comments)
 
 Five behaviour changes in a refactor that was meant to have none.
 
+## Requirements
+
+- Python 3.9+ and git
+- A git repository with the old version committed
+
 ## Install
 
 As a Claude Code skill:
@@ -56,14 +67,40 @@ mkdir -p ~/.claude/skills && cp -r agent-skills/lost-in-refactor ~/.claude/skill
 
 Then ask: *"Use lost-in-refactor to check this branch before I open the pull request."*
 
-As a plain script, with only Python 3.9+ and git:
+## Usage
+
+As a plain script, run from the skill's folder with `--repo` pointing at your project, or from your project with the full path to the script:
 
 ```bash
 python3 scripts/lost_in_refactor.py                # uncommitted work
 python3 scripts/lost_in_refactor.py --base main    # everything since the branch left main
 ```
 
-It only reads. It never changes your files, index or branches, and makes no network calls. `--strict` exits with 1 when there are findings, `--json` prints everything, and `--help` lists the rest.
+It only reads. It never changes your files, index or branches, and makes no network calls.
+
+| Option | What it does |
+|---|---|
+| `--base REF` | Compare with where the branch left this ref (default: `HEAD`, meaning uncommitted work) |
+| `--repo PATH` | Repository to check (default: the current folder) |
+| `--added` | Also list new statements |
+| `--comments` | Also list comments that disappeared |
+| `--limit N` | Most items to print per section (default 40) |
+| `--json` | Print the full result as JSON |
+| `--strict` | Exit with 1 if there is any finding |
+
+Exit code 2 means the check could not run.
+
+### Results
+
+| Section | Meaning |
+|---|---|
+| `PLACEHOLDER` | A comment such as "rest unchanged" replaced code |
+| `LOST` | No counterpart anywhere in the change |
+| `ALTERED` | Kept, but not the same; the difference is shown |
+| `DISPLACED` | Runs in a different order, or left or entered a block |
+| `FEWER COPIES` | Duplicates were merged |
+
+A finding is not always a mistake. It is a difference that someone should be able to explain.
 
 ## How it works
 

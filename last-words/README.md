@@ -4,6 +4,12 @@ An agent skill that finds requests which went quiet with no error, and shows the
 
 Searching for `ERROR` doesn't help when an exception was swallowed or a call never returned. This skill learns the normal order of log lines from the requests that worked, then looks for the line that should be there and is not.
 
+## When to use it
+
+- A job, order or message gets stuck, and the logs show no error.
+- Something works for most users, and you need to know what the others share.
+- You suspect a swallowed exception, a wait with no timeout, or a lost background task.
+
 ## Example
 
 The sample in `tests/fixtures/java` is a small order service using SLF4J and Logback. Its log has 41 orders and no `ERROR` line. This is the first of the three findings, copied from a real run:
@@ -31,6 +37,12 @@ STOPPED  3 requests stopped here with no error
 
 Orders from `partner-api` have no coupon, so line 37 throws a `NullPointerException`. The work was started with `workers.submit(...)`, so the exception sits in a `Future` nobody reads. The other two findings are a `join()` that waits forever and an empty `catch`.
 
+## Requirements
+
+- Python 3.9+, and nothing else
+- A log with an id per request, and both healthy and affected requests. Plain text, JSON and `.gz` files all work
+- For the code view, the Java, TypeScript or JavaScript source that wrote the log
+
 ## Install
 
 ```bash
@@ -40,11 +52,34 @@ mkdir -p ~/.claude/skills && cp -r agent-skills/last-words ~/.claude/skills/
 
 Then ask: "Some orders never complete and there is nothing in app.log. Use last-words."
 
-Or run it yourself. It needs Python 3.9+ and nothing else:
+## Usage
+
+As a plain script:
 
 ```bash
 python3 ~/.claude/skills/last-words/scripts/last_words.py app.log --src src/main/java
 ```
+
+| Option | What it does |
+|---|---|
+| `--src DIR` | Source folder; repeat for several. Without it, no code is shown |
+| `--key KEY` | Request id: a field name such as `orderId`, or a pattern with one group such as `'order=(\w+)'` |
+| `--baseline FILE` | Learn normal behaviour from a healthy period instead |
+| `--confidence N`, `--skip-confidence N` | Share of other requests that must go on before a stop (0.7) or a skipped step (0.9) is reported |
+| `--grace SECONDS` | How close to the end of the log a request counts as still running (default 1) |
+| `--examples N` | Examples to show per finding (default 2) |
+| `--json FILE` | Also write the full result as JSON |
+
+Exit codes: 0 means nothing stands out, 1 means there are findings, and 2 means the input can't be used.
+
+### Results
+
+| Result | Meaning |
+|---|---|
+| `STOPPED` | The request wrote this line and nothing more |
+| `SKIPPED` | A usual step is missing, but the request carried on |
+| `in common` | A value the affected requests share and few others have |
+| `<--` | A likely suspect in the code: a place to look, not proof |
 
 ## How it works
 
@@ -56,8 +91,6 @@ python3 ~/.claude/skills/last-words/scripts/last_words.py app.log --src src/main
 6. Lists values that all affected requests share and few others have.
 
 Requests that logged an error, took a branch that logged its own line, or were still running when the log ended are left out.
-
-Useful options: `--baseline good.log` learns from a healthy period, `--json FILE` writes the full result, `--confidence` and `--skip-confidence` change the 70% and 90%.
 
 ## How it compares
 
