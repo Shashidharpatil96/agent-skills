@@ -50,7 +50,8 @@ Five behaviour changes in a refactor that was meant to have none.
 As a Claude Code skill:
 
 ```bash
-git clone https://github.com/Shashidharpatil96/lost-in-refactor ~/.claude/skills/lost-in-refactor
+git clone https://github.com/Shashidharpatil96/agent-skills
+mkdir -p ~/.claude/skills && cp -r agent-skills/lost-in-refactor ~/.claude/skills/
 ```
 
 Then ask: *"Use lost-in-refactor to check this branch before I open the pull request."*

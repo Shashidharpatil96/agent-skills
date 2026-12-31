@@ -30,7 +30,8 @@ You could delete the over-refund check and the duplicate-refund check and still 
 As a Claude Code skill:
 
 ```bash
-git clone https://github.com/Shashidharpatil96/hunk-witness ~/.claude/skills/hunk-witness
+git clone https://github.com/Shashidharpatil96/agent-skills
+mkdir -p ~/.claude/skills && cp -r agent-skills/hunk-witness ~/.claude/skills/
 ```
 
 Then ask: *"Use hunk-witness on this branch and write tests for the gaps."*
