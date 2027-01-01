@@ -1,0 +1,154 @@
+{
+ "ByConstructor": {
+  "reads": [
+   "code"
+  ],
+  "writes": [
+   "code"
+  ]
+ },
+ "Child": {
+  "reads": [
+   "id",
+   "title"
+  ],
+  "writes": [
+   "id",
+   "title"
+  ]
+ },
+ "Coded": {
+  "values": [
+   "one",
+   "two"
+  ]
+ },
+ "Flags": {
+  "reads": [
+   "URL",
+   "isActive",
+   "order_id"
+  ],
+  "writes": [
+   "URL",
+   "isActive",
+   "order_id"
+  ]
+ },
+ "GetterOnly": {
+  "reads": [
+   "fixed",
+   "visible"
+  ],
+  "writes": [
+   "fixed",
+   "visible"
+  ]
+ },
+ "Kebab": {
+  "reads": [
+   "first-name",
+   "order-id",
+   "some-url-name"
+  ],
+  "writes": [
+   "first-name",
+   "order-id",
+   "some-url-name"
+  ]
+ },
+ "Level": {
+  "values": [
+   "LOW",
+   "top"
+  ]
+ },
+ "LombokFlags": {
+  "reads": [
+   "active",
+   "aname",
+   "isBoxed",
+   "issued",
+   "plain",
+   "url",
+   "xcount"
+  ],
+  "writes": [
+   "active",
+   "aname",
+   "isBoxed",
+   "issued",
+   "plain",
+   "url",
+   "xcount"
+  ]
+ },
+ "LombokRenamed": {
+  "reads": [
+   "e_mail",
+   "email",
+   "full_name",
+   "isActive",
+   "mail",
+   "noGetter",
+   "password",
+   "skipped"
+  ],
+  "writes": [
+   "createdBy",
+   "email",
+   "full_name",
+   "isActive",
+   "skipped"
+  ]
+ },
+ "Plain": {
+  "reads": [
+   "name",
+   "open",
+   "writeOnly"
+  ],
+  "writes": [
+   "boxedReady",
+   "fullTitle",
+   "label",
+   "name",
+   "open",
+   "ready",
+   "url"
+  ]
+ },
+ "ReadOnlyFlag": {
+  "reads": [
+   "isOn"
+  ],
+  "writes": [
+   "isOn",
+   "on"
+  ]
+ },
+ "Snake": {
+  "reads": [
+   "first_name",
+   "keepThis",
+   "line2_count",
+   "order_id",
+   "urlname"
+  ],
+  "writes": [
+   "first_name",
+   "keepThis",
+   "line2_count",
+   "order_id",
+   "urlname"
+  ]
+ },
+ "Unwrapped": {
+  "reads": [],
+  "writes": [
+   "city",
+   "name",
+   "street"
+  ]
+ }
+}

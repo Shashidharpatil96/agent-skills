@@ -1,0 +1,5 @@
+<h2>{{ order.customerName }}</h2>
+@if (order.isGift) {
+  <span class="badge">Gift: hide the price</span>
+}
+<p>Placed {{ order.createdAt.toLocaleDateString() }}</p>
