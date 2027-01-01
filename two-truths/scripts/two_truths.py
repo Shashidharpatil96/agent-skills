@@ -401,10 +401,12 @@ def check(roots, changed=None):
     findings = sorted(comparer.found.values(), key=lambda f: (ORDER.index(f["kind"]), f["field"]))
     notes = sorted(comparer.notes.values(), key=lambda f: f["field"])
     add_reads(findings, ts_files + html, text)
+    total = len(findings)
     if changed is not None:
         findings = [f for f in findings if touched(f, changed)]
         notes = [f for f in notes if touched(f, changed)]
     return {"endpoints": len({(e["verb"], e["path"]) for e in java.endpoints}), "calls": calls, "findings": findings,
+            "findings_outside_change": total - len(findings),
             "notes": notes, "warnings": java.warnings, "unread_files": java.skipped + ts.skipped}
 
 
@@ -488,9 +490,13 @@ def print_report(result, text_of, show_all):
             more = len(f["reads"]) - 3
             print("    used at   %s%s" % (", ".join(where(r) for r in f["reads"][:3]), " and %d more" % more if more > 0 else ""))
     if not result["findings"]:
-        print("\nNo disagreement found in the calls that were compared.")
+        print("\nNo disagreement found in the calls that were compared." if not result["findings_outside_change"]
+              else "\nNo finding involves a changed file.")
     else:
         print("\n" + count(len(result["findings"]), "finding"))
+    if result["findings_outside_change"]:
+        print("\n%s in files you did not change (run without --changed to see them)"
+              % count(result["findings_outside_change"], "more finding"))
     if result["notes"]:
         print("\n%s%s" % (count(len(result["notes"]), "weaker difference"), ":" if show_all else " (--all lists them)"))
         for f in result["notes"] if show_all else []:
@@ -528,4 +534,10 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        code = main()
+        sys.stdout.flush()
+    except BrokenPipeError:     # the reader, such as `head`, stopped early
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        code = 1
+    sys.exit(code)

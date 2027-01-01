@@ -292,6 +292,14 @@ class CommandLine(Project):
         done, _ = self.check()
         self.assertEqual(done.returncode, 1, done.stdout)
 
+    def test_output_can_be_cut_short(self):
+        tool = subprocess.Popen([sys.executable, "-u", TOOL, "sample"], cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        tool.stdout.readline()
+        tool.stdout.close()
+        self.assertEqual(tool.stderr.read(), b"")
+        tool.stderr.close()
+        tool.wait()
+
     def test_test_code_is_left_out(self):
         self.get("record Thing(long id) {}", "interface Thing { id: number }")
         self.write(src__test__java__Fake_java="@RestController class Fake { @GetMapping(\"/api/things/{id}\") String x() { return null; } }",
@@ -308,6 +316,7 @@ class CommandLine(Project):
         git("add", ".")
         git("commit", "-qm", "x")
         self.assertEqual(self.found("--changed", "HEAD"), [])
+        self.assertIn("1 more finding in files you did not change", self.check("--changed", "HEAD")[0].stdout)
         self.write(Inner_java="package a;\nrecord Inner(String b) {}")
         self.assertEqual(self.found("--changed", "HEAD"), [("never sent", "Inner.a")])
         self.assertEqual(len(self.found()), 2)
