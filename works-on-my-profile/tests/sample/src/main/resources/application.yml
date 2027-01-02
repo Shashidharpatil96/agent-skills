@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: order-service
+  datasource:
+    username: orders
+    password: ${DB_PASSWORD}
+  kafka:
+    bootstrap-servers: ${KAFKA_BROKERS:localhost:9092}
+
+inventory:
+  url: http://localhost:8081
+  retries: 3
+
+orders:
+  topic: orders.v1

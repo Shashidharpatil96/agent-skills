@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: order-service
+          image: registry.example.com/order-service:1.14.0
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod
+            - name: DB_HOST
+              value: orders-db.example.com
+            - name: KAFKA_BROKERS
+              value: kafka-1.example.com:9092
+            - name: DB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: orders-db
+                  key: password

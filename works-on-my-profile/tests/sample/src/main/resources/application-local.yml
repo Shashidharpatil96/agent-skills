@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/orders
+    password: orders
+  jpa:
+    show-sql: true
+
+payment:
+  url: http://localhost:8082
+  refund-url: http://localhost:8082/refunds
+  timeoutMs: 10000
+
+simulator:
+  customer: test-customer
+
+receipts:
+  enabled: true
+  sender: orders@example.test
+  max-attempts: 5

@@ -1,0 +1,37 @@
+demo:
+  item-price: 1
+  itemCount: 2
+  snake_case: 3
+  empty:
+  tilde: ~
+  ref: ${NOPE}
+  default-ref: ${NOPE:x}
+  env-ref: ${DB_URL}
+  win: base
+  place: root
+  both: yml
+bind:
+  secret: ${NOPE}
+  ok: from file
+list: [a, b]
+maps:
+  - x
+  - y: 1
+spring:
+  config.import: "optional:classpath:extra.yml"
+  profiles:
+    include: shared
+    group:
+      prod: cloud, metrics
+extra:
+  win: main file
+outside:
+  base: inside
+  profile: inside
+---
+spring.config.activate.on-profile: prod & !local
+demo.win: prod document
+only.prod: 1
+---
+spring.config.activate.on-profile: "local | (staging & cloud)"
+only.local: 1

@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:5432/orders
+
+payment:
+  url: https://payments.example.com
+  timeout-ms: 10000
+
+receipts:
+  enabled: true
+  sender: orders@example.com

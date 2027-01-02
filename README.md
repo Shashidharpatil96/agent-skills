@@ -24,6 +24,7 @@ Each folder is one self-contained skill with its own instructions, scripts, test
 | [lost-in-refactor](lost-in-refactor) | Accounts for every statement in a refactor and shows what vanished or changed while code moved. |
 | [last-words](last-words) | Finds requests that went quiet with no error, and shows the code they never got past. |
 | [two-truths](two-truths) | Finds where TypeScript types and the Spring Boot API behind them disagree about the JSON, and fixes the side that is wrong. |
+| [works-on-my-profile](works-on-my-profile) | Finds Spring Boot properties that work locally but will be missing, misspelled or still on `localhost` in prod, and fixes the config. |
 
 Each skill's README covers when to use it, a real example, all the main options, how it compares with other tools, and its limits.
 

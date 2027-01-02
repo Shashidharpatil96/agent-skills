@@ -1,0 +1,8 @@
+[
+  {"name": "prod", "profiles": ["prod"],
+   "env": {"DB_URL": "u", "DEMO_ENVVAL": "e", "A_B_C_D": "legacy", "E_FG": "joined", "HI_J": "x", "BIND_ITEMS_0_": "q", "BIND_NESTED_A": "deep", "DEMO_OVER_RIDE": "1"}},
+  {"name": "local", "profiles": ["local"], "env": {}},
+  {"name": "no profile", "profiles": [], "env": {"DEMO_ITEMPRICE": "9", "DEMO_ITEM_COUNT": "8"}},
+  {"name": "staging and cloud", "profiles": ["staging", "cloud"], "env": {}},
+  {"name": "mounted files", "profiles": ["prod"], "env": {}, "mounted": true}
+]
